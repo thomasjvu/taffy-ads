@@ -15,7 +15,7 @@
     "taffy-ads": "*"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
+    "@types/node": "^26.6.11",
     "typescript": "~5.8.0"
   }
 }
