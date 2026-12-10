@@ -1,0 +1,609 @@
+/* ── App frame + left sidebar (console only) ───────────── */
+
+.app-frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-x {
+  color: var(--acid);
+  margin: 0 2px;
+}
+
+.nav-addr {
+  font-size: 10px;
+  color: var(--mute);
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-height: 100vh;
+}
+
+/* Solid accent sidebar */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: none;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  background: var(--acid);
+  color: #0a0a0a;
+  transition: width 0.18s ease;
+  overflow: hidden;
+}
+
+.sidebar.is-collapsed {
+  width: 56px;
+  padding: 14px 8px;
+  align-items: center;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.sidebar.is-collapsed .sidebar-top {
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.sidebar-brand-mini {
+  flex: 0;
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.sidebar-brand:hover {
+  text-decoration: none;
+  opacity: 0.92;
+}
+
+.sidebar-brand-mini:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Logo */
+.brand-logo {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.brand-logo--sidebar {
+  height: 40px;
+  width: auto;
+  max-width: 140px;
+}
+
+.brand-logo--sidebar-mini {
+  height: 32px;
+  width: 32px;
+}
+
+.brand-logo--hero {
+  height: clamp(3.5rem, 10vw, 6rem);
+  width: auto;
+  max-width: min(16rem, 72vw);
+  margin: 0;
+}
+
+.brand-logo--footer {
+  height: 72px;
+  width: auto;
+  max-width: 220px;
+}
+
+.brand-logo--legal {
+  height: 28px;
+  width: auto;
+  max-width: 100px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sidebar-toggle {
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.06);
+  color: #0a0a0a;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-toggle:hover {
+  background: #0a0a0a;
+  color: var(--acid);
+  border-color: #0a0a0a;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.sidebar.is-collapsed .sidebar-nav {
+  align-items: center;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 9px 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  border: 1px solid transparent;
+  text-align: left;
+}
+
+.sidebar.is-collapsed .sidebar-link {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.sidebar-link:hover {
+  color: #0a0a0a;
+  background: rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+}
+
+.sidebar-link.is-on {
+  color: #0a0a0a;
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+}
+
+.sidebar-link.is-on:hover {
+  color: var(--acid);
+  background: #0a0a0a;
+}
+
+.sidebar-link.is-on {
+  color: var(--acid);
+}
+
+.sidebar-auth {
+  margin-top: auto;
+  padding: 14px 8px 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.sidebar.is-collapsed .sidebar-auth {
+  padding: 12px 0 4px;
+  align-items: center;
+}
+
+.sidebar .nav-addr {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.sidebar-out {
+  width: 100%;
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+  background: transparent;
+}
+
+.sidebar-out:hover {
+  background: #0a0a0a;
+  color: var(--acid);
+}
+
+.app-main {
+  flex: 0 1 720px;
+  min-width: 0;
+  padding: 0 28px 48px;
+  max-width: 720px;
+}
+
+/*
+ * Hazard stripes — soft acid idle; feedback only speeds them up
+ * (same color, no green/red recolor). Motion is transform-only with
+ * an integer tile period so left/top edges stay clean (no mask wipe).
+ */
+.console-stripes {
+  --stripe-tile: 36px; /* transparent 18 + acid 18 */
+  display: none;
+  flex: 1 1 0;
+  min-width: 80px;
+  align-self: stretch;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--line-soft);
+  background: var(--void);
+  /* clip paint so diagonal layers never bleed / subpixel-jitter edges */
+  contain: paint;
+  isolation: isolate;
+}
+
+/* Shared stripe paint (idle + flash use the same colors) */
+.console-stripes::before,
+.console-stripes::after {
+  content: '';
+  position: absolute;
+  /* oversize so translate never reveals a hard edge */
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0,
+    transparent 18px,
+    color-mix(in srgb, var(--acid) 10%, transparent) 18px,
+    color-mix(in srgb, var(--acid) 10%, transparent) 36px
+  );
+  background-size: auto;
+  /* GPU layer; integer translate loop = no subpixel crawl at edges */
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Idle — slow drift */
+.console-stripes::before {
+  animation: stripes-drift 42s linear infinite;
+  opacity: 1;
+}
+
+/*
+ * Flash layer — same acid tint, faster race + opacity pulse.
+ * Idle layer keeps its own constant speed (no duration swap = no jump).
+ */
+.console-stripes::after {
+  opacity: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0,
+    transparent 18px,
+    color-mix(in srgb, var(--acid) 16%, transparent) 18px,
+    color-mix(in srgb, var(--acid) 16%, transparent) 36px
+  );
+}
+
+.console-stripes.is-flash::after {
+  animation:
+    stripes-race 0.12s linear infinite,
+    stripes-flash-fade 1.35s ease-out forwards;
+}
+
+/* Integer 36px period on both axes = seamless for -45° 36px tile */
+@keyframes stripes-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(36px, 36px, 0);
+  }
+}
+
+@keyframes stripes-race {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(36px, 36px, 0);
+  }
+}
+
+@keyframes stripes-flash-fade {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-stripes::before,
+  .console-stripes::after {
+    animation: none !important;
+  }
+  .console-stripes.is-flash::after {
+    opacity: 0.35;
+  }
+}
+
+@media (min-width: 1100px) {
+  .console-stripes {
+    display: block;
+  }
+}
+
+.app-main-full {
+  flex: 0 1 1080px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  /* Outer inset keeps section borders at the previous width
+     (not edge-to-edge of the stripe column). */
+  padding: 0 16px 48px;
+}
+
+.app-frame.is-marketing {
+  display: flex;
+  flex-direction: column;
+}
+
+.marketing-body {
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* Marketing flanks share console stripe look; left flips the edge border */
+.console-stripes.marketing-stripes.is-left {
+  border-left: none;
+  border-right: 1px solid var(--line-soft);
+}
+
+.console-stripes.marketing-stripes.is-left::before {
+  animation-direction: reverse;
+  animation-duration: 56s;
+}
+
+.console-stripes.marketing-stripes.is-right {
+  border-left: 1px solid var(--line-soft);
+}
+
+.console-stripes.marketing-stripes.is-right::before {
+  animation-duration: 44s;
+}
+
+/* marketing content width */
+.hb.shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 0 24px;
+}
+
+@media (max-width: 720px) {
+  .app-body {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  .sidebar-auth {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .app-main {
+    flex: 1 1 auto;
+    max-width: none;
+    padding: 0 14px 40px;
+  }
+  .console-stripes {
+    display: none !important;
+  }
+}
+
+/* Console */
+.console {
+  padding-top: 20px;
+}
+
+.console-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.console-head h1 {
+  margin: 0 0 4px;
+}
+
+.console-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-balance {
+  text-align: right;
+}
+
+.console-balance strong {
+  display: block;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
+.console-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.console-tab {
+  appearance: none;
+  border: none;
+  border-right: 1px solid var(--line);
+  background: var(--void);
+  color: var(--mute);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.console-tab:last-child {
+  border-right: none;
+}
+
+.console-tab.is-on,
+.console-tab:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.console-tab.is-on {
+  color: var(--void);
+  background: var(--acid);
+}
+
+.console-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.console-card {
+  margin-bottom: 0;
+}
+
+.console-card h2 {
+  margin: 0 0 12px;
+}
+
+.console-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.console-stats span {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.console-stats strong {
+  font-size: 1.2rem;
+}
+
+.console-form {
+  display: grid;
+  gap: 0;
+}
+
+@media (min-width: 640px) {
+  .console-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+  }
+}
+
+.console-divider {
+  height: 1px;
+  background: var(--line-soft);
+  margin: 16px 0;
+}
+
+.console-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  max-width: 28em;
+}
+
+.console-toast.is-error {
+  border-color: color-mix(in srgb, var(--hot) 50%, var(--line));
+  background: color-mix(in srgb, var(--hot) 12%, var(--panel));
+  color: #ffb4c0;
+}
+
+.console-toast.is-ok {
+  border-color: color-mix(in srgb, var(--acid) 40%, var(--line));
+  background: color-mix(in srgb, var(--acid) 10%, var(--panel));
+  color: var(--acid);
+}
+
+.console-gate {
+  margin-top: 32px;
+  max-width: 360px;
+}

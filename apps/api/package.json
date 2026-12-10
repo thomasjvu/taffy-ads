@@ -1,0 +1,27 @@
+{
+  "name": "taffy-api",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "NODE_ENV=production tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "taffy-ads": "*",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^16.4.7",
+    "hono": "^4.7.0",
+    "nanoid": "^5.1.0",
+    "tsx": "^4.19.0",
+    "viem": "^2.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.13.0",
+    "typescript": "~5.8.0"
+  }
+}

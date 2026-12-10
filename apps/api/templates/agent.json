@@ -1,0 +1,24 @@
+{
+  "name": "{{siteName}}",
+  "description": "{{tagline}}",
+  "documentation": "/docs/AGENT.md",
+  "openapi": "/api/openapi.json",
+  "capabilities": "/api/ads/v1/agent",
+  "llms": "/llms.txt",
+  "legal": {
+    "terms": "/terms",
+    "privacy": "/privacy",
+    "acceptableUse": "/acceptable-use"
+  },
+  "endpoints": {
+    "config": "GET /api/ads/v1/config",
+    "serve": "GET /api/ads/v1/serve",
+    "view": "POST /api/ads/v1/view",
+    "click": "GET /api/ads/v1/r/:impressionId",
+    "paymentOrders": "POST /api/ads/v1/payments/orders",
+    "x402TopUp": "POST /api/ads/v1/x402/top-up",
+    "apiKeys": "POST /api/ads/v1/advertiser/api-keys"
+  },
+  "auth": ["wallet-session", "api-key", "x402-payment"],
+  "payments": ["x402", "usdc-base-order"]
+}

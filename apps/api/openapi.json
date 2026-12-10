@@ -1,0 +1,1093 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ad network API",
+    "version": "0.3.0",
+    "description": "Multi-app ad network. Serving is free; CPM bills a reported view and CPC a click. Top-ups are USDC on Base through payment orders or x402.\n\nAuth: browsers use a personal_sign challenge and a session cookie; agents use `x-api-key` or `Authorization: Bearer sk_ads_\u2026`. Admin uses `x-admin-secret`.",
+    "contact": {
+      "name": "Operator",
+      "url": "https://ads.example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same origin"
+    }
+  ],
+  "tags": [
+    {
+      "name": "agent"
+    },
+    {
+      "name": "publisher"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "payments"
+    },
+    {
+      "name": "advertiser"
+    },
+    {
+      "name": "admin"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookieSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ads_session",
+        "description": "HttpOnly session cookie minted by POST /api/ads/v1/auth/session after personal_sign. Cookie name may be overridden via SESSION_COOKIE_NAME."
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Advertiser API key (`sk_ads_\u2026`). Alternate: Authorization Bearer with the same key."
+      },
+      "adminSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-admin-secret",
+        "description": "ADMIN_SECRET for admin routes (production)."
+      }
+    }
+  },
+  "paths": {
+    "/api/ads/v1/agent": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Agent capability document",
+        "operationId": "getAgentCapabilities",
+        "responses": {
+          "200": {
+            "description": "Capability JSON for agents and GEO crawlers"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/config": {
+      "get": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Network config",
+        "operationId": "getConfig",
+        "responses": {
+          "200": {
+            "description": "Publishers, floors, placements"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/serve": {
+      "get": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Serve a creative. Records an unbilled impression",
+        "operationId": "serveAd",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sidebar",
+                "native_feed",
+                "llm_thinking"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "creative payload or null"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/click": {
+      "post": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Click without leaving the page (bills CPC)",
+        "operationId": "clickAd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "impressionId": {
+                    "type": "string"
+                  },
+                  "creativeId": {
+                    "type": "string"
+                  },
+                  "appId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok, href, billedUsdc"
+          },
+          "400": {
+            "description": "Invalid impression"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/auth/challenge": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Issue personal_sign challenge",
+        "description": "One-time nonce + message for wallet personal_sign. TTL ~10 minutes. Rate limited 20/min per IP.",
+        "operationId": "authChallenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "description": "0x wallet address (or send x-wallet-address header)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Challenge payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "nonce": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "issuedAt": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid address"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/auth/session": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Mint session after personal_sign",
+        "description": "Verify signature over the challenge message; set httpOnly session cookie. Rate limited 20/min per IP.",
+        "operationId": "authSession",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "signature": {
+                    "type": "string"
+                  },
+                  "nonce": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "address",
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session minted; Set-Cookie present",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string"
+                        },
+                        "chainId": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "isAdmin": {
+                      "type": "boolean"
+                    },
+                    "auth": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired challenge / signature"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Destroy session cookie",
+        "operationId": "authLogout",
+        "responses": {
+          "200": {
+            "description": "{ ok: true }"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Current auth user",
+        "operationId": "authMe",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "user (or null), isAdmin, auth mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string"
+                            },
+                            "chainId": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "isAdmin": {
+                      "type": "boolean"
+                    },
+                    "auth": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ads/v1/x402/top-up": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "x402 top-up: open an order, then settle it",
+        "operationId": "x402TopUp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amountUsd": {
+                    "type": "number"
+                  },
+                  "wallet": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Credited"
+          },
+          "202": {
+            "description": "Waiting for confirmations"
+          },
+          "402": {
+            "description": "Order terms"
+          },
+          "409": {
+            "description": "Already used"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/advertiser/campaigns": {
+      "post": {
+        "tags": [
+          "advertiser"
+        ],
+        "summary": "Create campaign",
+        "description": "List campaigns via GET /api/ads/v1/advertiser/me (no dedicated list path on this URL).",
+        "operationId": "createCampaign",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "active",
+                      "paused",
+                      "ended"
+                    ]
+                  },
+                  "appIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  },
+                  "placements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "sidebar",
+                        "native_feed",
+                        "llm_thinking"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "bidType": {
+                    "type": "string",
+                    "enum": [
+                      "cpm",
+                      "cpc"
+                    ]
+                  },
+                  "bidUsdc": {
+                    "type": "number"
+                  },
+                  "dailyBudgetUsdc": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "totalBudgetUsdc": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "appIds",
+                  "placements",
+                  "bidType",
+                  "bidUsdc"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created campaign"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/advertiser/creatives": {
+      "post": {
+        "tags": [
+          "advertiser"
+        ],
+        "summary": "Create creative",
+        "operationId": "createCreative",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "campaignId": {
+                    "type": "string"
+                  },
+                  "placement": {
+                    "type": "string",
+                    "enum": [
+                      "sidebar",
+                      "native_feed",
+                      "llm_thinking"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "href": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "imageUrl": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "thinkingText": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "weight": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "campaignId",
+                  "placement",
+                  "title",
+                  "href"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created creative"
+          },
+          "400": {
+            "description": "Validation / policy / href error"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Not your campaign"
+          },
+          "404": {
+            "description": "Campaign not found"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/view": {
+      "post": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Report that an ad was seen (bills CPM)",
+        "operationId": "viewAd",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "impressionId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Unknown impression"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/r/{impressionId}": {
+      "get": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Click-through redirect (bills CPC)",
+        "operationId": "clickThrough",
+        "parameters": [
+          {
+            "name": "impressionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To the advertiser"
+          },
+          "404": {
+            "description": "Unknown impression"
+          },
+          "410": {
+            "description": "Ad no longer running"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/payments/orders": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Open a top-up order",
+        "operationId": "createPaymentOrder",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amountUsdc": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Exact amount, token and treasury to pay"
+          },
+          "400": {
+            "description": "Amount out of range"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/payments/orders/{id}/confirm": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Credit a paid order",
+        "operationId": "confirmPaymentOrder",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "txHash": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "pending or completed"
+          },
+          "400": {
+            "description": "Transaction does not pay the order"
+          },
+          "409": {
+            "description": "Already used"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/publisher/apply": {
+      "post": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Apply as a third-party publisher",
+        "operationId": "applyPublisher",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "appId": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "origins": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pending approval"
+          },
+          "409": {
+            "description": "App id taken"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/publisher/me": {
+      "get": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Earnings and payouts",
+        "operationId": "publisherMe",
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your publisher apps"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/media/{file}": {
+      "get": {
+        "tags": [
+          "publisher"
+        ],
+        "summary": "Approved creative image",
+        "operationId": "getMedia",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/creatives": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Creatives waiting for review",
+        "operationId": "pendingCreatives",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Creatives with revision"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/creatives/{id}/review": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Approve or reject",
+        "operationId": "reviewCreative",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "409": {
+            "description": "Changed since loaded"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/publishers": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Publishers with earnings",
+        "operationId": "listPublishers",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publishers"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/publishers/{appId}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Approve, suspend, set share",
+        "operationId": "updatePublisher",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "revShareBps": {
+                    "type": "integer"
+                  },
+                  "origins": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/publishers/{appId}/reversals": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reverse invalid earnings",
+        "operationId": "reverseEarnings",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fromDay": {
+                    "type": "string"
+                  },
+                  "throughDay": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Amounts reversed and refunded"
+          }
+        }
+      }
+    },
+    "/api/ads/v1/admin/publishers/{appId}/payouts": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Record a payout already sent",
+        "operationId": "recordPayout",
+        "security": [
+          {
+            "adminSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "throughDay": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recorded"
+          },
+          "400": {
+            "description": "Still held"
+          },
+          "409": {
+            "description": "Duplicate or nothing owed"
+          }
+        }
+      }
+    }
+  }
+}

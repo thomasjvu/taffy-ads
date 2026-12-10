@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0c0c0c"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#c8ff00"/>
+  <text x="72" y="270" fill="#c8ff00" font-family="ui-monospace, monospace" font-size="84" font-weight="700">{{siteName}}</text>
+  <text x="72" y="360" fill="#ececec" font-family="ui-monospace, monospace" font-size="28">{{tagline}}</text>
+</svg>

@@ -1,0 +1,15 @@
+
+.DS_Store
+.env
+*.local
+*.log
+apps/api/data/
+apps/web/dist/
+data/
+data/.ready-*
+data/*.bak
+data/*.json
+dist/
+node_modules/
+packages/ads/src/embed/script.generated.ts
+.private/

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /advertiser
+Disallow: /publisher
+Disallow: /admin
+Disallow: /api/ads/v1/admin
+Disallow: /api/ads/v1/advertiser
+
+Sitemap: {{siteUrl}}/sitemap.xml

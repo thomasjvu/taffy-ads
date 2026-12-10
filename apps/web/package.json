@@ -1,0 +1,32 @@
+{
+  "name": "taffy-web",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@base-org/account": "^2.5.10",
+    "@iconify/react": "^6.0.2",
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-wagmi": "^2.0.0",
+    "@reown/appkit-pay": "^2.0.0",
+    "taffy-ads": "*",
+    "@tanstack/react-query": "^5.96.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router-dom": "^7.18.1",
+    "viem": "^2.47.10",
+    "wagmi": "^3.7.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1"
+  }
+}

@@ -1,0 +1,150 @@
+/* ── Primitives ────────────────────────────────────────── */
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--void);
+  color: var(--ink);
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: 6px;
+  transition:
+    background 0.1s,
+    color 0.1s,
+    border-color 0.1s;
+}
+
+.btn:hover {
+  border-color: var(--mute);
+  text-decoration: none;
+}
+
+.btn-primary,
+.btn-money {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--void);
+}
+
+.btn-primary:hover,
+.btn-money:hover {
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  color: var(--mute);
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--void);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 10px;
+  margin-top: 4px;
+  border-radius: 6px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--mute);
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  margin-top: 14px;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.muted {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.error {
+  color: var(--hot);
+  font-size: 12px;
+}
+
+.grid2 {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+th {
+  color: var(--mute);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.hb-gate {
+  margin-top: 40px;
+  max-width: 420px;
+}
+
+.hb-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--mute);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}

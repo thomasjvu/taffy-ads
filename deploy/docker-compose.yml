@@ -1,0 +1,55 @@
+# One instance only: the ledger is a SQLite file. See docs/DEPLOY.md.
+#   docker compose -f deploy/docker-compose.yml --env-file .env up -d --build
+services:
+  app:
+    image: ${TAFFY_IMAGE:-taffy:local}
+    build: ..
+    restart: unless-stopped
+    environment:
+      # The tunnel is the one proxy in front of the server.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      NETWORK_NAME: ${NETWORK_NAME:-}
+      BRAND_TAGLINE: ${BRAND_TAGLINE:-}
+      BRAND_ACCENT: ${BRAND_ACCENT:-}
+      BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      REOWN_PROJECT_ID: ${REOWN_PROJECT_ID:-}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-}
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+      ADMIN_WALLETS: ${ADMIN_WALLETS:-}
+      ADS_TREASURY_ADDRESS: ${ADS_TREASURY_ADDRESS:-}
+      PAYMENT_NETWORK: ${PAYMENT_NETWORK:-}
+      BASE_RPC_URL: ${BASE_RPC_URL:-}
+      PAYMENT_MIN_CONFIRMATIONS: ${PAYMENT_MIN_CONFIRMATIONS:-}
+      X402_ENABLED: ${X402_ENABLED:-}
+      ADS_PUBLISHER_APP_IDS: ${ADS_PUBLISHER_APP_IDS:-}
+      ADS_DEFAULT_APP_ID: ${ADS_DEFAULT_APP_ID:-}
+      ADS_APP_ORIGINS: ${ADS_APP_ORIGINS:-}
+      ADS_PUBLISHER_SECRETS_JSON: ${ADS_PUBLISHER_SECRETS_JSON:-}
+      ADS_REQUIRE_PUBLISHER_SIGNATURE: ${ADS_REQUIRE_PUBLISHER_SIGNATURE:-}
+      ADS_VISITOR_SECRET: ${ADS_VISITOR_SECRET:-}
+      ADS_PUBLISHER_REV_SHARE_BPS: ${ADS_PUBLISHER_REV_SHARE_BPS:-}
+      ADS_PAYOUT_HOLD_DAYS: ${ADS_PAYOUT_HOLD_DAYS:-}
+      ADS_MIN_CPM_USDC: ${ADS_MIN_CPM_USDC:-}
+      ADS_MIN_CPC_USDC: ${ADS_MIN_CPC_USDC:-}
+      ADS_MIN_TOPUP_USDC: ${ADS_MIN_TOPUP_USDC:-}
+      ADS_EVENT_RETENTION_DAYS: ${ADS_EVENT_RETENTION_DAYS:-}
+    volumes:
+      - ads-data:/app/data
+
+  # HTTPS and the visitor's address without publishing a port. Point the
+  # tunnel's public hostname at http://app:3040.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+    depends_on:
+      - app
+
+volumes:
+  ads-data:

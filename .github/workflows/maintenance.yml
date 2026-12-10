@@ -1,0 +1,29 @@
+name: maintenance
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Repo audit & env check
+        run: |
+          npm run audit
+          npm run check:env
+      - name: Typecheck & unit tests
+        run: |
+          npm run typecheck
+          npm test
+      - name: Dependency & vulnerability report
+        run: |
+          npm outdated || true
+          npm audit || true

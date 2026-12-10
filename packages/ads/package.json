@@ -1,0 +1,128 @@
+{
+  "name": "taffy-ads",
+  "version": "0.3.0",
+  "private": false,
+  "type": "module",
+  "description": "Ad slots, client and server for a self-hosted ad network: React, a Web Component, view-based billing, USDC",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thomasjvu/taffy-ads.git",
+    "directory": "packages/ads"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    },
+    "./client/admin": {
+      "types": "./dist/client/admin.d.ts",
+      "import": "./dist/client/admin.js"
+    },
+    "./crypto": {
+      "types": "./dist/crypto/index.d.ts",
+      "import": "./dist/crypto/index.js"
+    },
+    "./embed": {
+      "types": "./dist/embed/index.d.ts",
+      "import": "./dist/embed/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js"
+    },
+    "./store": {
+      "types": "./dist/store/index.d.ts",
+      "import": "./dist/store/index.js"
+    },
+    "./store/sqlite": {
+      "types": "./dist/store/sqlite.d.ts",
+      "import": "./dist/store/sqlite.js"
+    },
+    "./store/memory": {
+      "types": "./dist/store/memory.d.ts",
+      "import": "./dist/store/memory.js"
+    },
+    "./hono": {
+      "types": "./dist/hono/index.d.ts",
+      "import": "./dist/hono/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./react/styles.css": "./dist/react/styles.css",
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "import": "./dist/agent/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "hono": "^4.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "better-sqlite3": "^12.0.0 || ^13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && npm run build:embed && tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/react/styles.css', 'dist/react/styles.css')\"",
+    "prepack": "npm run build",
+    "typecheck": "npm run build:embed && tsc -p tsconfig.json --noEmit",
+    "build:embed": "node scripts/build-embed.mjs"
+  },
+  "dependencies": {
+    "nanoid": "^5.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "homepage": "https://github.com/thomasjvu/taffy-ads#readme",
+  "bugs": "https://github.com/thomasjvu/taffy-ads/issues",
+  "keywords": [
+    "ads",
+    "advertising",
+    "ad-network",
+    "self-hosted",
+    "react",
+    "web-components",
+    "usdc",
+    "x402"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "taffy-mcp",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "MCP server scaffold for Taffy (agent tools)",
+  "bin": {
+    "taffy-mcp": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --import tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "taffy-ads": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "~5.8.0"
+  }
+}

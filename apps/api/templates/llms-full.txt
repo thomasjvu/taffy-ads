@@ -1,0 +1,42 @@
+# {{siteName}} — full agent brief
+
+{{siteName}} is a multi-app ad network. Publishers embed slots; advertisers fund a
+USD balance and run CPM or CPC campaigns; house ads fill unsold slots at no cost.
+Agents use HTTP discovery, x402 top-ups and optional API keys.
+
+## Facts
+
+- Operator: {{operator}}
+- Placements: sidebar, native_feed, llm_thinking
+- Publishers: the operator's apps and approved third-party sites, who earn a share
+- Balance unit: USD in the network ledger
+- Settlement: USDC on Base
+- Top-ups: a payment order from the console, or x402 for agents
+- Billing: CPM on a seen view, CPC on a click; one visitor bills at most 5 views
+  and 1 click per campaign per day
+
+## Prohibited
+
+CSAM or any sexual content involving minors; hate; harassment; non-consensual
+intimate imagery; scams and malware; terrorism or violent-crime instructions; ad
+fraud. See /docs/ACCEPTABLE_USE.md.
+
+## Publisher checklist
+
+1. Your own app: the operator registers its app id and site origin. Third party: apply at /publisher
+2. Embed `taffy-ads/react` or `<taffy-ad>`; the SDK reports views and counts clicks
+
+## Advertiser checklist
+
+1. GET /api/ads/v1/agent
+2. Fund via x402 (USDC on Base)
+3. Optional: POST /api/ads/v1/advertiser/api-keys
+4. Create a campaign and creative (reviewed before it runs)
+5. Use `taffy-ads/agent` or the MCP tools
+
+## Links
+
+- Site: {{siteUrl}}/
+- Terms, privacy, acceptable use: /terms /privacy /acceptable-use
+- Capability: /api/ads/v1/agent
+- OpenAPI: /api/openapi.json

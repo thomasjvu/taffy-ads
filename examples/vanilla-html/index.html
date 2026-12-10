@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taffy Zero-Build HTML Embed Example</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: grid;
+        gap: 24px;
+      }
+      /* Theme any <taffy-ad> slot via CSS custom properties */
+      taffy-ad {
+        --taffy-bg: #ffffff;
+        --taffy-border: #d8e0d6;
+        --taffy-border-hover: #749273;
+        --taffy-text: #172018;
+        --taffy-muted: #5c765b;
+        --taffy-radius: 14px;
+      }
+    </style>
+    <!-- 1. Load the Web Component script once -->
+    <script
+      async
+      src="http://127.0.0.1:3040/api/ads/v1/embed.js"
+      data-app="demo"
+    ></script>
+  </head>
+  <body>
+    <h1>Taffy Zero-Build Embed</h1>
+
+    <!-- 2. Drop slots anywhere in your HTML (works in Vue, Svelte, Astro, etc.) -->
+    <section>
+      <h2>Sidebar strip</h2>
+      <taffy-ad placement="sidebar" variant="strip"></taffy-ad>
+    </section>
+
+    <section>
+      <h2>Native feed card</h2>
+      <div style="max-width: 280px">
+        <taffy-ad placement="native_feed" variant="card"></taffy-ad>
+      </div>
+    </section>
+
+    <script>
+      document.addEventListener('taffy:impression', (e) => {
+        console.log('Ad served:', e.detail)
+      })
+      document.addEventListener('taffy:click', (e) => {
+        console.log('Ad clicked:', e.detail)
+      })
+    </script>
+  </body>
+</html>

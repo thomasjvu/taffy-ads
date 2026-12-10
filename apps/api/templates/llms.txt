@@ -1,0 +1,29 @@
+# {{siteName}}
+
+> {{tagline}} Multi-app ad network with an HTTP API for agents. USDC on Base, including x402.
+
+## Product
+
+- Placements: sidebar, native_feed, llm_thinking
+- Pricing: CPM (charged when the ad is seen) and CPC (charged on click); serving is free; house ads free
+- Settlement: USDC on Base
+- Paid creatives are reviewed before they run
+- Policy: no CSAM, hate, harassment, scams, malware, fraud (see /acceptable-use)
+
+## For agents
+
+- Capability and current price floors: GET /api/ads/v1/agent
+- OpenAPI: GET /api/openapi.json
+- Full guide: /docs/AGENT.md
+- x402 guide: /docs/X402.md
+- Serve: GET /api/ads/v1/serve?appId=&placement=
+- x402 top-up: POST /api/ads/v1/x402/top-up
+- API keys: POST /api/ads/v1/advertiser/api-keys (authenticated)
+
+## For humans
+
+- Home: {{siteUrl}}/
+- Console: /advertiser (buy), /publisher (earn)
+- Waitlist: /#waitlist
+- Terms: /terms · Privacy: /privacy · Acceptable use: /acceptable-use · Legal: /legal
+- How it works: /docs/HOW_IT_WORKS.md · Pricing: /docs/PRICING.md

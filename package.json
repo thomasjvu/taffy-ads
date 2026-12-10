@@ -1,0 +1,47 @@
+{
+  "name": "taffy",
+  "private": true,
+  "version": "0.3.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Self-hostable ad network and the taffy-ads SDK",
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "overrides": {
+    "axios": "1.20.0"
+  },
+  "scripts": {
+    "dev": "npm run build -w taffy-ads && concurrently -k -n api,web -c cyan,magenta \"npm run dev -w taffy-api\" \"npm run dev -w taffy-web\"",
+    "dev:api": "npm run build -w taffy-ads && npm run dev -w taffy-api",
+    "dev:web": "npm run dev -w taffy-web",
+    "build": "npm run build -w taffy-ads && npm run build -w taffy-web",
+    "start": "npm run build -w taffy-ads && npm run start -w taffy-api",
+    "typecheck": "npm run build -w taffy-ads && npm run typecheck -w taffy-api && npx tsc -p apps/web --noEmit && npm run typecheck -w taffy-ads && npm run typecheck -w taffy-mcp",
+    "test:package": "npm run build -w taffy-ads && node packages/ads/package-smoke.test.mjs",
+    "test:store": "node --import tsx packages/ads/src/store/store.test.ts",
+    "test:sdk": "node --import tsx packages/ads/src/client/client.test.ts",
+    "test:react": "node --import tsx packages/ads/src/react/react.test.tsx",
+    "test:outbound": "node --import tsx apps/api/src/outbound-url.test.ts",
+    "test:router": "node --import tsx packages/ads/src/hono/router.test.ts",
+    "test:auth": "node --import tsx apps/api/src/auth-signed-session.test.ts",
+    "test:api-keys": "node --import tsx apps/api/src/api-keys.test.ts",
+    "test:shared-state": "node --import tsx apps/api/src/shared-state.test.ts",
+    "test:patch": "node --import tsx apps/api/src/advertiser-patch.test.ts",
+    "test:payments": "node --import tsx apps/api/src/payments.test.ts",
+    "test:review": "node --import tsx apps/api/src/review-publishers.test.ts && node --import tsx apps/api/src/attacks.test.ts",
+    "test:admin": "node --import tsx apps/api/src/admin-routes.test.ts",
+    "pretest": "npm run build -w taffy-ads",
+    "test": "npm run check:env && npm run test:package && npm run test:sdk && npm run test:react && npm run test:outbound && npm run test:store && npm run test:router && npm run test:auth && npm run test:api-keys && npm run test:shared-state && npm run test:patch && npm run test:payments && npm run test:review && npm run test:admin",
+    "audit": "node scripts/audit.mjs",
+    "check:env": "node scripts/check-env.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "typescript": "~6.0.2"
+  }
+}
