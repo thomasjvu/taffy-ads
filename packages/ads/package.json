@@ -108,7 +108,7 @@
     "build:embed": "node scripts/build-embed.mjs"
   },
   "dependencies": {
-    "nanoid": "^5.1.0"
+    "nanoid": "^6.0.2"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
