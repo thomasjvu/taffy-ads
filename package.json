@@ -41,7 +41,7 @@
     "check:env": "node scripts/check-env.mjs"
   },
   "devDependencies": {
-    "concurrently": "^10.0.3",
+    "concurrently": "^10.1.0",
     "typescript": "~6.0.2"
   }
 }
